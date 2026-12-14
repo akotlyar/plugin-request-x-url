@@ -89,3 +89,48 @@ http:
 | ------------ | ------ | --------------- | --------------------------------- |
 | `headerName` | string | `X-Request-Url` | HTTP header to store the full URL |
 
+
+---
+
+# Request URL middleware
+
+The plugin sets the request URL header (`X-Request-Url` by default). To enable
+IP handling for a particular router, configure a middleware instance with
+`logForwardedForHeaderName` and attach that instance to the router:
+
+```yaml
+http:
+  middlewares:
+    request-info:
+      plugin:
+        request-x-url: # Use the plugin name from the static configuration.
+          headerName: X-Real-Url
+          logForwardedForHeaderName: X-Log-Forwarded-For
+  routers:
+    example:
+      rule: Host(`example.com`)
+      service: example
+      middlewares:
+        - request-info
+```
+
+When enabled, the plugin sets the configured logging header to the incoming
+`X-Forwarded-For` chain followed by the connection address. It also sets
+`X-Real-Ip` from `X-Forwarded-For` when the latter contains exactly one valid
+IP address. Other values leave `X-Real-Ip` unchanged. The configured logging
+header is also sent to the backend. Both behaviors are disabled when
+`logForwardedForHeaderName` is omitted.
+
+Only trust the forwarded IP when the upstream proxy constructs it safely;
+checking that an address is valid does not establish its authenticity.
+To include the logging header in JSON access logs, configure:
+
+```yaml
+accessLog:
+  format: json
+  fields:
+    headers:
+      defaultMode: drop
+      names:
+        X-Log-Forwarded-For: keep
+```
