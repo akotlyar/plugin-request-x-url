@@ -2,7 +2,8 @@
 
 A Traefik middleware plugin that adds the **full original request URL**
 (`scheme + host + path + query`) to an HTTP header before forwarding the request
-to the backend service.
+to the backend service. It can optionally add a forwarded IP logging header and
+set `X-Real-Ip` from a single valid `X-Forwarded-For` address.
 
 This plugin is useful for legacy backends, logging, auditing, or applications
 that need access to the original client-facing URL.
@@ -12,6 +13,7 @@ that need access to the original client-facing URL.
 ## Features
 
 - Adds full request URL to a configurable HTTP header
+- Optionally adds a configurable forwarded IP logging header and updates `X-Real-Ip`
 - Preserves query string
 - Supports HTTP and HTTPS
 - Uses standard `X-Forwarded-*` headers
@@ -88,6 +90,7 @@ http:
 | Option       | Type   | Default         | Description                       |
 | ------------ | ------ | --------------- | --------------------------------- |
 | `headerName` | string | `X-Request-Url` | HTTP header to store the full URL |
+| `logForwardedForHeaderName` | string | disabled | Enables IP handling and names the logging header |
 
 
 ---
